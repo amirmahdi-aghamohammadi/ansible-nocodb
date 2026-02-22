@@ -1,0 +1,26 @@
+---
+- name: Create NocoDB directory
+  ansible.builtin.file:
+    path: "{{ nocodb_dir }}"
+    state: directory
+    mode: '0755'
+
+- name: Template docker-compose.yml
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: "{{ nocodb_dir }}/docker-compose.yml"
+    mode: '0644'
+  notify: rebuild_nocodb
+
+- name: Pull NocoDB images
+  community.docker.docker_image:
+    name: "{{ item }}"
+    source: pull
+  loop:
+    - "{{ nocodb_image }}"
+    - "{{ postgres_image }}"
+
+- name: Start NocoDB with Docker Compose
+  community.docker.docker_compose_v2:
+    project_src: "{{ nocodb_dir }}"
+    state: present

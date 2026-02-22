@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  db:
+    image: {{ postgres_image }}
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: {{ nocodb_db_name }}
+      POSTGRES_USER: {{ nocodb_db_user }}
+      POSTGRES_PASSWORD: {{ nocodb_db_password }}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+  nocodb:
+    image: {{ nocodb_image }}
+    restart: unless-stopped
+    depends_on:
+      - db
+    ports:
+      - "{{ nocodb_port }}:8080"
+    environment:
+      NC_DB: "pg://{{ nocodb_db_host }}:{{ nocodb_db_port }}?u={{ nocodb_db_user }}&p={{ nocodb_db_password }}&d={{ nocodb_db_name }}"
+{% if nc_s3_bucket_name is defined %}
+      NC_S3_BUCKET_NAME: "{{ nc_s3_bucket_name }}"
+{% endif %}
+{% if nc_s3_endpoint is defined %}
+      NC_S3_ENDPOINT: "{{ nc_s3_endpoint }}"
+{% endif %}
+{% if nc_s3_access_key is defined %}
+      NC_S3_ACCESS_KEY: "{{ nc_s3_access_key }}"
+{% endif %}
+{% if nc_s3_access_secret is defined %}
+      NC_S3_ACCESS_SECRET: "{{ nc_s3_access_secret }}"
+{% endif %}
+{% if nc_s3_force_path_style is defined %}
+      NC_S3_FORCE_PATH_STYLE: "{{ nc_s3_force_path_style | string | lower }}"
+{% endif %}
+{% if nc_public_url is defined %}
+      NC_PUBLIC_URL: "{{ nc_public_url }}"
+{% endif %}
+    volumes:
+      - nocodb_data:/usr/app/data
+
+volumes:
+  db_data:
+  nocodb_data:

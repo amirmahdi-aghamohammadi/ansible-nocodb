@@ -1,0 +1,9 @@
+---
+- name: rebuild_nocodb
+  community.docker.docker_compose_v2:
+    project_src: "{{ nocodb_dir }}"
+    state: down
+- community.docker.docker_compose_v2:
+    project_src: "{{ nocodb_dir }}"
+    build: always
+    state: present

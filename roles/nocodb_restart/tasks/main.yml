@@ -1,0 +1,14 @@
+---
+- name: Check for changes and restart if needed
+  when: rebuild_on_change
+  community.docker.docker_compose_v2:
+    project_src: "{{ nocodb_dir }}"
+    state: restarted
+
+- name: Full rebuild if major change
+  when: rebuild_on_change
+  community.docker.docker_compose_v2:
+    project_src: "{{ nocodb_dir }}"
+    build: always
+    state: present
+  tags: rebuild

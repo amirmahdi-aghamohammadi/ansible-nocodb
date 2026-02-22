@@ -1,0 +1,10 @@
+nocodb_dir: /opt/nocodb
+nocodb_port: 8080
+nocodb_db_type: postgres
+nocodb_image: nocodb/nocodb:latest
+postgres_image: postgres:15
+rebuild_on_change: true
+nc_s3_bucket_name: "S3_BUCKET_NAME"
+nc_s3_endpoint: "https://[S3_ENDPOINT]"
+nc_s3_force_path_style: true
+nc_public_url: "http://localhost:8080"
